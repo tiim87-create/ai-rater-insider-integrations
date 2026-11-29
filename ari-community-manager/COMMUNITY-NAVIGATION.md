@@ -1,0 +1,2 @@
+# Community navigation — 2026-11-29
+Staging site 259046232, assembler header references navigation ID 4. Added Community page link (page 1272, /community/) between Industry and Onboarding Lab. Existing navigation blocks, Subscribe and Log in preserved. WordPress API confirmed saved markup. Browser and mobile rendering not yet verified. Production unchanged. Community remains a first-level section, distinct from Knowledge and Onboarding Lab.
