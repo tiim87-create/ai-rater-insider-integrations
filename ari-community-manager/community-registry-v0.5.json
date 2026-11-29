@@ -1,0 +1,73 @@
+{
+  "version": "0.5.0",
+  "mode": "create-only",
+  "registry": [
+    {
+      "vendor": "TELUS Digital",
+      "forums": [
+        "General Discussion",
+        "Recruitment & Onboarding",
+        "Exams & Qualification",
+        "Search Quality Rating",
+        "Ads Quality Rating",
+        "Internet Safety",
+        "Maps & Local",
+        "Media Search",
+        "AI Training & Specialized Projects",
+        "Other & Emerging Projects"
+      ]
+    },
+    {
+      "vendor": "Welo Data",
+      "forums": [
+        "General Discussion",
+        "Recruitment & Onboarding",
+        "Exams & Qualification",
+        "Search Quality Rating",
+        "Ads Quality Rating",
+        "AI Training & Evaluation",
+        "Other & Emerging Projects"
+      ]
+    },
+    {
+      "vendor": "RWS TrainAI",
+      "forums": [
+        "General Discussion",
+        "Recruitment & Onboarding",
+        "Exams & Qualification",
+        "Search Quality Rating",
+        "AI Training & Evaluation",
+        "Other & Emerging Projects"
+      ]
+    },
+    {
+      "vendor": "Meridial",
+      "forums": [
+        "General Discussion",
+        "Recruitment & Onboarding",
+        "Exams & Qualification",
+        "AI Training & Evaluation",
+        "Other & Emerging Projects"
+      ]
+    }
+  ],
+  "topic_tags": [
+    "Onboarding",
+    "Exams",
+    "Qualification",
+    "NTA",
+    "Earnings",
+    "Payments",
+    "Quality Review",
+    "Productivity",
+    "Account Status",
+    "Identity Verification",
+    "Technical Issues",
+    "Work Experience",
+    "Domain-Specific",
+    "Project Updates",
+    "Termination",
+    "Retake"
+  ],
+  "policy": "Members create topics subject to permissions and moderation. No confidential materials or live exam questions/answers. Community reports are unverified until reviewed."
+}
