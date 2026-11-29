@@ -1,0 +1,2 @@
+# Extended registry staging deployment — 2026-11-29
+User-reported v0.5.0 execution: 11 existing project forums kept, 33 new forums created and verified, IDs 19–51. TELUS 9 new (19–27), Welo Data 8 (28–35), RWS 8 (36–43), Meridial 8 (44–51). Total vendor forums: 44 (14/11/10/9), plus original non-vendor records. No errors reported. Repeat-run idempotency, actual layout, effective permissions and real topic filtering still require testing. Production not deployed. Source ZIP synchronization outstanding.
