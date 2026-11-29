@@ -1,0 +1,2 @@
+# Homepage community pathway — 2026-11-29
+Staging site 259046232, homepage ID 6. Added sixth card to existing ari-five-paths section: 06 / CONNECT; Join the Community; Connect with fellow AI raters, discuss projects and share professional experiences.; /community/. Changed eyebrow to SIX WAYS TO EXPLORE and grid to repeat(auto-fit,minmax(min(100%,300px),1fr)) for three columns at full section width. Kept existing section ID for compatibility. API saved content verified, all markup outside the section unchanged. Browser/mobile rendering pending. Production unchanged.
