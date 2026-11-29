@@ -1,0 +1,89 @@
+{
+  "version": "1.0.0",
+  "matching": "Explicit normalized tags only; aliases are proposed editorial mappings, not verified existing wpForo tags. Multiple topics per discussion permitted. Never infer general from missing tags.",
+  "topics": [
+    {
+      "id": "nta",
+      "label": "Task Availability & NTA",
+      "aliases": [
+        "nta",
+        "task availability",
+        "workload",
+        "working hours"
+      ]
+    },
+    {
+      "id": "earnings",
+      "label": "Earnings & Payments",
+      "aliases": [
+        "earnings",
+        "payments",
+        "pay rates",
+        "invoices"
+      ]
+    },
+    {
+      "id": "onboarding",
+      "label": "Recruitment & Onboarding",
+      "aliases": [
+        "recruitment",
+        "onboarding",
+        "identity verification",
+        "activation"
+      ]
+    },
+    {
+      "id": "qualification",
+      "label": "Exams & Qualification",
+      "aliases": [
+        "exams",
+        "qualification",
+        "retake",
+        "training"
+      ]
+    },
+    {
+      "id": "quality",
+      "label": "Quality & Productivity",
+      "aliases": [
+        "quality review",
+        "productivity",
+        "aet",
+        "feedback"
+      ]
+    },
+    {
+      "id": "support",
+      "label": "Account Status & Support",
+      "aliases": [
+        "account status",
+        "suspension",
+        "termination",
+        "technical issues"
+      ]
+    },
+    {
+      "id": "specialized",
+      "label": "Specialized & Emerging Projects",
+      "aliases": [
+        "domain-specific",
+        "specialized projects",
+        "project updates"
+      ]
+    },
+    {
+      "id": "general",
+      "label": "General Discussion",
+      "aliases": [
+        "general discussion",
+        "work experience"
+      ]
+    }
+  ],
+  "dimensions": [
+    "vendor",
+    "project",
+    "topic"
+  ],
+  "visibility": "Only approved non-private discussions accessible to the visitor; no global tag counts exposed."
+}
