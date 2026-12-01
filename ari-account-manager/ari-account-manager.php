@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ARI Account Manager
  * Description: Staging-only unified account dashboard using WordPress authentication.
- * Version: 0.1.0
+ * Version: 0.2.0
  */
 defined('ABSPATH') || exit;
 function ari_account_staging() { return (int) get_current_blog_id() === 259046232 || wp_parse_url(home_url(), PHP_URL_HOST) === 'staging-4e15-timallen87-zwkba.wpcomstaging.com'; }
@@ -11,6 +11,20 @@ add_action('template_redirect', function () {
     if (!ari_account_staging() || !is_page('my-account')) return;
     nocache_headers();
     if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
+});
+function ari_account_can_edit($user) {
+    return $user->exists() && in_array('subscriber', $user->roles, true) && count($user->roles) === 1;
+}
+add_action('admin_post_ari_save_profile', function () {
+    if (!ari_account_staging() || !ari_account_can_edit(wp_get_current_user())) wp_die('Access denied', '', array('response'=>403));
+    check_admin_referer('ari_save_profile');
+    $name = isset($_POST['ari_display_name']) && is_string($_POST['ari_display_name']) ? sanitize_text_field(wp_unslash($_POST['ari_display_name'])) : '';
+    $user = wp_get_current_user();
+    if ($name === '' || strlen($name)>120 || strpos($name,'@')!==false || strcasecmp($name,$user->user_login)===0) {
+        wp_safe_redirect(add_query_arg('profile','invalid',ari_account_url())); exit;
+    }
+    $result=wp_update_user(array('ID'=>$user->ID,'display_name'=>$name));
+    wp_safe_redirect(add_query_arg('profile',is_wp_error($result)?'error':'saved',ari_account_url())); exit;
 });
 add_shortcode('ari_my_account', function () {
     if (!ari_account_staging()) return '';
@@ -25,6 +39,15 @@ add_shortcode('ari_my_account', function () {
         $user=wp_get_current_user();
         echo '<p>Welcome, '.esc_html($user->display_name).'.</p>';
         echo '<h3>My Profile</h3><p>Public display name: '.esc_html($user->display_name).'</p>';
+        if (ari_account_can_edit($user)) {
+            echo '<p>Email (private account information): '.esc_html($user->user_email).'</p>';
+            $status=isset($_GET['profile']) && is_string($_GET['profile']) ? sanitize_key($_GET['profile']) : '';
+            $messages=array('saved'=>'Profile saved.','invalid'=>'Choose a nonempty pseudonym, not your login or email (maximum 120 bytes).','error'=>'Profile could not be saved.');
+            if (isset($messages[$status])) echo '<p role="status">'.esc_html($messages[$status]).'</p>';
+            echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="ari_save_profile">';
+            wp_nonce_field('ari_save_profile');
+            echo '<label for="ari-display-name">Public pseudonym</label><input id="ari-display-name" name="ari_display_name" required maxlength="120" value="'.esc_attr($user->display_name).'"><p>Do not use your real name or email if you wish to remain pseudonymous.</p><button type="submit">Save profile</button></form>';
+        }
         echo '<h3>My Community</h3><p><a href="'.esc_url(home_url('/community/')).'">Open Community Space</a></p>';
         echo '<h3>Newsletter Preferences</h3><p>Manage your subscription using the link in your newsletter. Account registration does not subscribe you automatically.</p>';
         echo '<h3>Account &amp; Security</h3><p><a href="'.esc_url(wp_lostpassword_url(ari_account_url())).'">Reset password</a> · <a href="'.esc_url(wp_logout_url(ari_account_url())).'">Sign out</a></p>';
