@@ -36,7 +36,7 @@ function ari_mailpoet_diagnostics() {
             $sr=new ReflectionObject($service);
             if ($sr->hasProperty('subscribersResponseBuilder')) {
                 $builder=$sr->getProperty('subscribersResponseBuilder')->getValue($service);
-                foreach (array('build') as $name) {
+                foreach (array('build','buildSubscriptions','buildUnsubscribes') as $name) {
                     $m=new ReflectionMethod($builder,$name);
                     $file=realpath($m->getFileName() ?: '');
                     $root=realpath(WP_PLUGIN_DIR.'/mailpoet');
