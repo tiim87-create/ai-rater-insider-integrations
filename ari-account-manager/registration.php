@@ -1,0 +1,56 @@
+<?php
+defined('ABSPATH') || exit;
+// Pilot module: not loaded by the account manager until integration review.
+function ari_reg_allowed($email) {
+    return ari_account_staging() && defined('ARI_REG_TEST_EMAILS') &&
+        in_array(strtolower($email), array_map('strtolower', array_map('trim', explode(',', ARI_REG_TEST_EMAILS))), true);
+}
+function ari_reg_table() {
+    global $wpdb;
+    return $wpdb->prefix . 'ari_registration';
+}
+function ari_reg_install() {
+    if (!ari_account_staging()) return;
+    global $wpdb;
+    require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+    $table = ari_reg_table();
+    $collation = $wpdb->get_charset_collate();
+    dbDelta("CREATE TABLE $table (
+        id bigint unsigned NOT NULL AUTO_INCREMENT,
+        email varchar(191) NOT NULL,
+        pseudonym varchar(120) NOT NULL,
+        token_hash char(64) NOT NULL,
+        expires bigint unsigned NOT NULL,
+        state varchar(16) NOT NULL DEFAULT 'pending',
+        PRIMARY KEY  (id),
+        UNIQUE KEY token_hash (token_hash),
+        UNIQUE KEY email (email),
+        KEY expires (expires)
+    ) $collation;");
+}
+function ari_reg_request($email, $name) {
+    global $wpdb;
+    $email = strtolower(trim($email));
+    $name = sanitize_text_field($name);
+    if (!ari_reg_allowed($email) || !is_email($email) || strlen($email)>191 ||
+        !$name || strlen($name)>120 || strpos($name,'@')!==false || email_exists($email)) return false;
+    $table = ari_reg_table();
+    $now = time();
+    $wpdb->query($wpdb->prepare("DELETE FROM $table WHERE expires < %d AND state = 'pending'", $now));
+    // Unique email prevents repeated mail requests during the token lifetime.
+    $token = bin2hex(random_bytes(32));
+    $ok = $wpdb->insert($table, array('email'=>$email,'pseudonym'=>$name,
+        'token_hash'=>hash('sha256',$token),'expires'=>$now+1800,'state'=>'pending'));
+    if (!$ok) return false;
+    $url = add_query_arg('ari_verify',$token,ari_account_url());
+    $sent = wp_mail($email,'Verify your AI Rater Insider email',
+        "Confirm your email and set your password using this link (valid for 30 minutes):\n".$url);
+    if (!$sent) $wpdb->delete($table,array('token_hash'=>hash('sha256',$token),'state'=>'pending'));
+    return $sent;
+}
+function ari_reg_lookup($token) {
+    if (!ari_account_staging() || !is_string($token) || !preg_match('/^[a-f0-9]{64}$/D',$token)) return null;
+    global $wpdb;
+    $table=ari_reg_table();
+    return $wpdb->get_row($wpdb->prepare("SELECT * FROM $table WHERE token_hash=%s AND state='pending' AND expires >= %d",hash('sha256',$token),time()));
+}
