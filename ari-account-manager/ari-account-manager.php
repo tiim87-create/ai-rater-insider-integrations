@@ -26,13 +26,21 @@ add_action('template_redirect', function () {
     nocache_headers();
     header('Referrer-Policy: no-referrer');
     header('X-Robots-Tag: noindex, nofollow');
+    if (isset($_GET['ari_verify'])) {
+        header("Content-Security-Policy: default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+        echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Verify account</title><body><main><h1>AI Rater Insider</h1>';
+        if (is_user_logged_in()) echo '<p>Sign out before activating a new account.</p>';
+        elseif (ari_reg_pilot_enabled()) ari_reg_render();
+        else echo '<p>Registration unavailable.</p>';
+        echo '</main></body></html>'; exit;
+    }
     if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
 });
 function ari_account_can_edit($user) {
     return $user->exists() && in_array('subscriber', $user->roles, true) && count($user->roles) === 1;
 }
 add_action('admin_post_ari_save_profile', function () {
-    if (!ari_account_staging() || !ari_account_can_edit(wp_get_current_user())) wp_die('Access denied', '', array('response'=>403));
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !ari_account_staging() || !ari_account_can_edit(wp_get_current_user())) wp_die('Access denied', '', array('response'=>403));
     check_admin_referer('ari_save_profile');
     $name = isset($_POST['ari_display_name']) && is_string($_POST['ari_display_name']) ? sanitize_text_field(wp_unslash($_POST['ari_display_name'])) : '';
     $user = wp_get_current_user();
