@@ -57,13 +57,19 @@ function ari_reg_install() {
         KEY expires (expires)
     ) $collation;");
 }
+function ari_reg_diag($stage) {
+    if (ari_account_staging()) update_option('ari_reg_last_diagnostic',array('stage'=>$stage,'utc'=>gmdate('c')),false);
+    return false;
+}
 function ari_reg_request($email, $name) {
     global $wpdb;
     $email = strtolower(trim($email));
     $name = sanitize_text_field($name);
-    if (!ari_account_staging() || !ari_reg_request_limits($email)) return false;
-    if (!ari_reg_allowed($email) || !is_email($email) || strlen($email)>191 ||
-        !$name || strlen($name)>120 || strpos($name,'@')!==false || email_exists($email)) return false;
+    if (!ari_account_staging()) return false;
+    if (!ari_reg_request_limits($email)) return ari_reg_diag('rate_limit_or_storage');
+    if (!ari_reg_allowed($email)) return ari_reg_diag('allowlist_or_pilot');
+    if (!is_email($email) || strlen($email)>191 || !$name || strlen($name)>120 || strpos($name,'@')!==false) return ari_reg_diag('invalid_input');
+    if (email_exists($email)) return ari_reg_diag('existing_account');
     $table = ari_reg_table();
     $now = time();
     $wpdb->query($wpdb->prepare("DELETE FROM $table WHERE expires < %d AND state = 'pending'", $now));
@@ -73,11 +79,13 @@ function ari_reg_request($email, $name) {
     $token = bin2hex(random_bytes(32));
     $ok = $wpdb->insert($table, array('email'=>$email,'pseudonym'=>$name,
         'token_hash'=>hash('sha256',$token),'expires'=>$now+1800,'state'=>'pending'));
-    if (!$ok) return false;
+    if (!$ok) return ari_reg_diag('pending_request_or_database_error');
+    ari_reg_diag('token_created');
     $url = add_query_arg('ari_verify',$token,ari_account_url());
     $sent = wp_mail($email,'Verify your AI Rater Insider email',
         "Confirm your email and set your password using this link (valid for 30 minutes):\n".$url);
     if (!$sent) $wpdb->delete($table,array('token_hash'=>hash('sha256',$token),'state'=>'pending'));
+    ari_reg_diag($sent?'mail_accepted_not_delivery_confirmed':'mail_failed');
     return $sent;
 }
 function ari_reg_lookup($token) {
