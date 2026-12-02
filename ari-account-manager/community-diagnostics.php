@@ -25,5 +25,29 @@ function ari_community_diagnostics(){
             echo '<pre>'.esc_html(implode("\n",$lines)).'</pre>';
         } catch (Throwable $e) { echo '<p>Inspection unavailable.</p>'; }
     }
+    echo '<h2>Selected method implementations</h2>';
+    $selected=array(
+        'member'=>array('get_profile_url','get_activity_url','get_favored_url'),
+        'post'=>array('get_posts','get_posts_conditions','get_posts_filtered','get_post_url'),
+        'activity'=>array('get_activities','get_notifications'),
+        'forum'=>array('get_forumid_and_childids')
+    );
+    foreach ($selected as $key=>$methods) {
+        foreach ($methods as $method) {
+            echo '<h3>'.esc_html($key.'::'.$method).'</h3>';
+            try {
+                $obj=$api->$key ?? null;
+                if (!is_object($obj) || !method_exists($obj,$method)) { echo '<p>Unavailable</p>'; continue; }
+                $m=new ReflectionMethod($obj,$method);
+                $file=realpath($m->getFileName() ?: '');
+                $root=realpath(WP_PLUGIN_DIR.'/wpforo');
+                if (!$file || !$root || strpos($file,$root.DIRECTORY_SEPARATOR)!==0 || !$m->isUserDefined()) { echo '<p>Source unavailable.</p>'; continue; }
+                $start=$m->getStartLine(); $end=$m->getEndLine();
+                if ($end-$start>1200 || filesize($file)>2000000) { echo '<p>Source exceeds inspection limit.</p>'; continue; }
+                $lines=file($file);
+                echo '<pre style="white-space:pre-wrap">'.esc_html(implode('',array_slice($lines,$start-1,$end-$start+1))).'</pre>';
+            } catch (Throwable $e) { echo '<p>Source unavailable.</p>'; }
+        }
+    }
     echo '</div>';
 }
