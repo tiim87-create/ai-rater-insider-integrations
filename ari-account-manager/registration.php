@@ -1,6 +1,6 @@
 <?php
 defined('ABSPATH') || exit;
-// Pilot module: not loaded by the account manager until integration review.
+// Controlled staging registration module.
 function ari_reg_allowed($email) {
     return ari_reg_pilot_enabled() && in_array(strtolower($email), ari_reg_test_emails(), true);
 }
@@ -110,3 +110,15 @@ function ari_reg_activate($token, $password) {
         $wpdb->delete($table,array('id'=>$row->id,'state'=>'claimed'));
     }
 }
+
+add_action('ari_reg_cleanup',function(){
+    if (!ari_account_staging() || get_option('ari_reg_schema_version')!=='1') return;
+    global $wpdb;
+    $table=ari_reg_table(); $rate=ari_reg_rate_table();
+    $wpdb->query($wpdb->prepare("DELETE FROM $table WHERE expires < %d AND state='pending'",time()));
+    $wpdb->query($wpdb->prepare("DELETE FROM $table WHERE expires < %d AND state='claimed'",time()-86400));
+    $wpdb->query($wpdb->prepare("DELETE FROM $rate WHERE expires < %d",time()));
+});
+add_action('admin_init',function(){
+    if (ari_account_staging() && current_user_can('manage_options') && get_option('ari_reg_schema_version')==='1' && !wp_next_scheduled('ari_reg_cleanup')) wp_schedule_event(time()+3600,'hourly','ari_reg_cleanup');
+});
