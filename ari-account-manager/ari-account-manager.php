@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ARI Account Manager
  * Description: Staging-only unified account dashboard using WordPress authentication.
- * Version: 0.4.3
+ * Version: 0.5.0
  */
 defined('ABSPATH') || exit;
 function ari_account_staging() { return (int) get_current_blog_id() === 259046232 || wp_parse_url(home_url(), PHP_URL_HOST) === 'staging-4e15-timallen87-zwkba.wpcomstaging.com'; }
@@ -13,6 +13,7 @@ require_once __DIR__.'/registration-ui.php';
 require_once __DIR__.'/community.php';
 require_once __DIR__.'/community-diagnostics.php';
 require_once __DIR__.'/mailpoet-diagnostics.php';
+require_once __DIR__.'/newsletter.php';
 add_action('admin_init', function () {
     if (!ari_account_staging() || !current_user_can('manage_options')) return;
     if (get_option('ari_reg_schema_version') !== '1') {
@@ -77,7 +78,7 @@ add_shortcode('ari_my_account', function () {
             echo '<label for="ari-display-name">Public pseudonym</label><input id="ari-display-name" name="ari_display_name" required maxlength="120" value="'.esc_attr($user->display_name).'"><p>Do not use your real name or email if you wish to remain pseudonymous.</p><button type="submit">Save profile</button></form>';
         }
         ari_community_render($user);
-        echo '<h3>Newsletter Preferences</h3><p>Manage your subscription using the link in your newsletter. Account registration does not subscribe you automatically.</p>';
+        ari_newsletter_render($user);
         echo '<h3>Account &amp; Security</h3><p><a href="'.esc_url(wp_lostpassword_url(ari_account_url())).'">Reset password</a> · <a href="'.esc_url(wp_logout_url(ari_account_url())).'">Sign out</a></p>';
         echo '<h3>Coming later</h3><p>Learning progress, exam results and membership.</p>';
     }
