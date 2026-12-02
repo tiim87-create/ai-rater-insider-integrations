@@ -6,3 +6,6 @@ Next: profile editing with authenticated current-user-only updates, nonce valida
 
 ## v0.2.0 — 2026-12-02
 Staging activation verified 2026-12-01. Owner reported 8/8 PASS: pseudonym form, own email, save pseudonym, persistence after login, wpForo display synchronization, public profile hides email, empty pseudonym rejected, personal data hidden after logout. No independent cross-account cache or adversarial authorization testing. Production unchanged. Next: staging-only controlled registration with email verification, single-use expiring tokens, rate limits, duplicate handling, no automatic newsletter enrollment. Public registration remains closed pending tests.
+
+## v0.3.0 — 2026-12-02
+Staging plugin activation verified; owner reported Schema: 1. Initial registration email absent, exact cause unconfirmed. Fresh approved email succeeded; screenshot confirmed verification email delivery to inbox. Owner subsequently reported full registration flow working (password setup, activation, email login and community access). Diagnostic v0.3.1 source exists but deployment not confirmed. Outstanding: replay/expiry, duplicate and disallowed email, concurrent activation, cross-account cache isolation, newsletter consent/suppression, production sender and privacy review. Keep native registration closed and pilot restricted. No production rollout.
