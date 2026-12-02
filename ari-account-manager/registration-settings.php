@@ -27,5 +27,23 @@ function ari_reg_settings_page(){
     echo '<p><label for="ari-emails">Approved test email addresses (maximum 20)</label></p><textarea id="ari-emails" name="emails" rows="6" cols="60">'.esc_textarea(get_option('ari_reg_test_emails','')).'</textarea>';
     if (defined('ARI_REG_TEST_EMAILS')) echo '<p>Configuration constant overrides the saved allowlist.</p>';
     echo '<p>Schema: '.esc_html(get_option('ari_reg_schema_version','not ready')).'</p>';
-    submit_button(); echo '</form></div>';
+    submit_button(); echo '</form>';
+    $diag=get_option('ari_reg_last_diagnostic',array());
+    echo '<h2>Registration Diagnostics</h2><p>Last request stage: '.esc_html($diag['stage']??'No recorded request').'</p><p>UTC: '.esc_html($diag['utc']??'—').'</p>';
+    echo '<p>Mail accepted means wp_mail returned true, not that delivery succeeded.</p>';
+    echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="ari_reg_test_mail">';
+    wp_nonce_field('ari_reg_test_mail');
+    echo '<label>Approved test email <input type="email" name="email" required></label> ';
+    submit_button('Send test email','secondary','submit',false);
+    echo '</form></div>';
 }
+
+add_action('admin_post_ari_reg_test_mail',function(){
+    if (!ari_account_staging() || !current_user_can('manage_options') || ($_SERVER['REQUEST_METHOD']??'')!=='POST') wp_die('Forbidden','',array('response'=>403));
+    check_admin_referer('ari_reg_test_mail');
+    $email=isset($_POST['email']) && is_string($_POST['email']) ? strtolower(trim(wp_unslash($_POST['email']))) : '';
+    if (!ari_reg_pilot_enabled() || !is_email($email) || !in_array($email,ari_reg_test_emails(),true)) ari_reg_diag('test_mail_not_allowed');
+    elseif (!ari_reg_limit('admin_test','mail',3,3600)) ari_reg_diag('test_mail_rate_limit');
+    else ari_reg_diag(wp_mail($email,'ARI staging mail diagnostic','This is a transactional mail delivery test. No account was created.')?'test_mail_accepted_not_delivery_confirmed':'test_mail_failed');
+    wp_safe_redirect(admin_url('options-general.php?page=ari-account-settings')); exit;
+});
