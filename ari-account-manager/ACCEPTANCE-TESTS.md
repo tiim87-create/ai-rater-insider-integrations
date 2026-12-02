@@ -20,3 +20,5 @@ Build run 46918890048 passed PHP lint and ZIP integrity. Active staging version 
 Owner screenshots: v0.5.0 WordPress Users only displays Not subscribed (PASS); editorial membership with global Unconfirmed incorrectly displayed Not subscribed (FAIL). Diagnostic confirmed segment_id is list identifier and unsubscribes is historical events. v0.5.1 build 46932291844 passed lint and ZIP integrity; owner screenshot confirms Unconfirmed after fix (PASS). Subscribed, Unsubscribed, regression and consent/delivery tests remain open. No production changes.
 
 2026-12-02: Owner screenshot confirms Subscribed status in v0.5.1 after administrative test status change. PASS for display only; actual consent and delivery not tested. Next: unsubscribe display and community regression.
+
+2026-12-02: Owner screenshot confirms global Unsubscribed status displayed correctly in v0.5.1. Four primary display states observed across v0.5.0–0.5.1. Not subscribed regression on corrected version, list-specific unsubscribe, community access after unsubscribe, native consent and delivery remain unverified. Administrative status changes are not evidence of consent. Production unchanged.
