@@ -2,13 +2,14 @@
 defined('ABSPATH') || exit;
 function ari_newsletter_membership($items,$id) {
     if (!is_array($items)) return null;
-    $found=false;
+    $found='absent';
     foreach ($items as $item) {
-        if (is_array($item) && isset($item['id'])) $value=$item['id'];
-        elseif (is_int($item) || is_string($item)) $value=$item;
-        else return null;
+        if (!is_array($item) || !isset($item['segment_id'],$item['status'])) return null;
+        $value=$item['segment_id'];
         if (!(is_int($value) || (is_string($value) && ctype_digit($value))) || (int)$value<1) return null;
-        if ((int)$value===$id) $found=true;
+        if ((int)$value!==$id) continue;
+        if ($found!=='absent' || !in_array($item['status'],array('subscribed','unconfirmed','unsubscribed'),true)) return null;
+        $found=$item['status'];
     }
     return $found;
 }
@@ -31,13 +32,12 @@ function ari_newsletter_status($user) {
         if (!is_array($s) || !isset($s['email'],$s['status']) || strcasecmp($s['email'],$user->user_email)!==0) return 'Unavailable';
         if (!empty($s['wp_user_id']) && (int)$s['wp_user_id']!==(int)$user->ID) return 'Unavailable';
         if (!empty($s['deleted_at'])) return 'Unavailable';
-        $yes=ari_newsletter_membership($s['subscriptions'] ?? null,$ids[0]);
-        $no=ari_newsletter_membership($s['unsubscribes'] ?? null,$ids[0]);
-        if ($yes===null || $no===null || ($yes && $no)) return 'Unavailable';
-        if (!in_array($s['status'],array('subscribed','unconfirmed','unsubscribed'),true)) return 'Unavailable';
-        if ($no) return 'Unsubscribed';
-        if (!$yes) return 'Not subscribed';
-        return array('subscribed'=>'Subscribed','unconfirmed'=>'Unconfirmed','unsubscribed'=>'Unsubscribed')[$s['status']];
+        $membership=ari_newsletter_membership($s['subscriptions'] ?? null,$ids[0]);
+        if ($membership===null || !in_array($s['status'],array('subscribed','unconfirmed','unsubscribed'),true)) return 'Unavailable';
+        if ($membership==='absent') return 'Not subscribed';
+        if ($membership==='unsubscribed' || $s['status']==='unsubscribed') return 'Unsubscribed';
+        if ($membership==='unconfirmed' || $s['status']==='unconfirmed') return 'Unconfirmed';
+        return 'Subscribed';
     } catch (Throwable $e) { return 'Unavailable'; }
 }
 function ari_newsletter_render($user) {
