@@ -21,11 +21,12 @@ function ari_community_topics($user) {
             if ((int)$row['userid'] !== (int)$user->ID || (int)$row['private']!==0 || (int)$row['status']!==0) continue;
             $allowed=$api->forum->get_forumid_and_childids((int)$row['forumid'],true);
             if (!is_array($allowed) || !in_array((int)$row['forumid'],array_map('intval',$allowed),true)) continue;
+            if (!$api->perm->forum_can('vt',(int)$row['forumid'])) continue;
             $url='';
             if (is_callable(array($api->topic,'get_topic_url'))) {
                 try {
                     $candidate=$api->topic->get_topic_url($row);
-                    if (is_string($candidate)) $url=wp_validate_redirect($candidate,'');
+                    $url=ari_community_safe_url($candidate);
                 } catch (Throwable $ignored) {}
             }
             $out[]=array('title'=>(string)$row['title'],'url'=>$url);
@@ -79,7 +80,10 @@ function ari_community_render_replies($user) {
 function ari_community_render($user) {
     echo '<h3>My Community</h3><p><a href="'.esc_url(home_url('/community/')).'">Open Community Space</a></p>';
     ari_community_native_links($user);
+    ari_community_render_topics($user);
     ari_community_render_replies($user);
+}
+function ari_community_render_topics($user) {
     $topics=ari_community_topics($user);
     if ($topics===null) return;
     echo '<h4>My Topics — recent published discussions</h4>';
