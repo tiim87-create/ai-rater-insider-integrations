@@ -2,14 +2,29 @@
 /**
  * Plugin Name: ARI Account Manager
  * Description: Staging-only unified account dashboard using WordPress authentication.
- * Version: 0.2.0
+ * Version: 0.3.0
  */
 defined('ABSPATH') || exit;
 function ari_account_staging() { return (int) get_current_blog_id() === 259046232 || wp_parse_url(home_url(), PHP_URL_HOST) === 'staging-4e15-timallen87-zwkba.wpcomstaging.com'; }
 function ari_account_url() { return home_url('/my-account/'); }
+require_once __DIR__.'/registration.php';
+require_once __DIR__.'/registration-ui.php';
+add_action('admin_init', function () {
+    if (!ari_account_staging() || !current_user_can('manage_options')) return;
+    if (get_option('ari_reg_schema_version') !== '1') {
+        ari_reg_install();
+        global $wpdb;
+        foreach (array(ari_reg_table(),ari_reg_rate_table()) as $table) {
+            if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$wpdb->esc_like($table))) !== $table) return;
+        }
+        update_option('ari_reg_schema_version','1',false);
+    }
+});
 add_action('template_redirect', function () {
     if (!ari_account_staging() || !is_page('my-account')) return;
     nocache_headers();
+    header('Referrer-Policy: no-referrer');
+    header('X-Robots-Tag: noindex, nofollow');
     if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
 });
 function ari_account_can_edit($user) {
@@ -34,7 +49,8 @@ add_shortcode('ari_my_account', function () {
         echo '<p>Sign in to your AI Rater Insider account.</p>';
         wp_login_form(array('redirect'=>ari_account_url(), 'remember'=>true));
         echo '<p><a href="'.esc_url(wp_lostpassword_url(ari_account_url())).'">Forgot password?</a></p>';
-        echo '<p>New account registration is not yet open.</p>';
+        if (ari_reg_pilot_enabled()) ari_reg_render();
+        else echo '<p>New account registration is not yet open.</p>';
     } else {
         $user=wp_get_current_user();
         echo '<p>Welcome, '.esc_html($user->display_name).'.</p>';
