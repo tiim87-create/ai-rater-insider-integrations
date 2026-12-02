@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ARI Account Manager
  * Description: Staging-only unified account dashboard using WordPress authentication.
- * Version: 0.4.0
+ * Version: 0.4.1
  */
 defined('ABSPATH') || exit;
 function ari_account_staging() { return (int) get_current_blog_id() === 259046232 || wp_parse_url(home_url(), PHP_URL_HOST) === 'staging-4e15-timallen87-zwkba.wpcomstaging.com'; }
