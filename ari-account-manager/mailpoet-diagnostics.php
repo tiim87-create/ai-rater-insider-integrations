@@ -23,13 +23,26 @@ function ari_mailpoet_diagnostics() {
         if ($reflection->hasProperty('subscribers')) {
             $prop=$reflection->getProperty('subscribers');
             $service=$prop->getValue($api);
-            foreach (array('getSubscriber','addSubscriber') as $name) {
+            foreach (array('getSubscriber','addSubscriber','findSubscriber','subscribeToLists','unsubscribeFromLists') as $name) {
                 if (!is_object($service) || !method_exists($service,$name)) continue;
                 $m=new ReflectionMethod($service,$name);
                 $file=realpath($m->getFileName() ?: '');
                 $root=realpath(WP_PLUGIN_DIR.'/mailpoet');
                 if (!$file || !$root || strpos($file,$root.DIRECTORY_SEPARATOR)!==0 || !$m->isUserDefined() || $m->getEndLine()-$m->getStartLine()>300 || filesize($file)>2000000) continue;
                 echo '<h3>'.esc_html($name).'</h3><pre style="white-space:pre-wrap">'.esc_html(implode('',array_slice(file($file),$m->getStartLine()-1,$m->getEndLine()-$m->getStartLine()+1))).'</pre>';
+            }
+        }
+        if (isset($service) && is_object($service)) {
+            $sr=new ReflectionObject($service);
+            if ($sr->hasProperty('subscribersResponseBuilder')) {
+                $builder=$sr->getProperty('subscribersResponseBuilder')->getValue($service);
+                foreach (array('build') as $name) {
+                    $m=new ReflectionMethod($builder,$name);
+                    $file=realpath($m->getFileName() ?: '');
+                    $root=realpath(WP_PLUGIN_DIR.'/mailpoet');
+                    if (!$file || !$root || strpos($file,$root.DIRECTORY_SEPARATOR)!==0 || !$m->isUserDefined() || $m->getEndLine()-$m->getStartLine()>300 || filesize($file)>2000000) continue;
+                    echo '<h2>Subscriber response builder</h2><pre style="white-space:pre-wrap">'.esc_html(implode('',array_slice(file($file),$m->getStartLine()-1,$m->getEndLine()-$m->getStartLine()+1))).'</pre>';
+                }
             }
         }
         echo '<h2>Editorial list</h2>';
