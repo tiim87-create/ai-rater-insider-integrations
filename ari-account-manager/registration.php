@@ -54,3 +54,27 @@ function ari_reg_lookup($token) {
     $table=ari_reg_table();
     return $wpdb->get_row($wpdb->prepare("SELECT * FROM $table WHERE token_hash=%s AND state='pending' AND expires >= %d",hash('sha256',$token),time()));
 }
+
+function ari_reg_activate($token, $password) {
+    if (!ari_account_staging() || is_user_logged_in() || !is_string($password) ||
+        strlen($password)<12 || strlen($password)>128 || strpos($password, chr(0))!==false) return false;
+    $row=ari_reg_lookup($token);
+    if (!$row || !ari_reg_allowed($row->email)) return false;
+    global $wpdb;
+    $table=ari_reg_table();
+    // Atomic claim: only one request can consume this pending token.
+    $claimed=$wpdb->query($wpdb->prepare("UPDATE $table SET state='claimed' WHERE id=%d AND state='pending' AND expires >= %d AND token_hash=%s", $row->id,time(),hash('sha256',$token)));
+    if ($claimed!==1) return false;
+    // Never reopen a claimed token, even on failure. Request a fresh link.
+    try {
+        if (email_exists($row->email)) return false;
+        $login='ari_'.bin2hex(random_bytes(16));
+        $id=wp_insert_user(array('user_login'=>$login,'user_nicename'=>$login,
+            'user_email'=>$row->email,'display_name'=>$row->pseudonym,
+            'nickname'=>$row->pseudonym,'user_pass'=>$password,'role'=>'subscriber'));
+        if (is_wp_error($id)) return false;
+        return (int)$id;
+    } finally {
+        $wpdb->delete($table,array('id'=>$row->id,'state'=>'claimed'));
+    }
+}
