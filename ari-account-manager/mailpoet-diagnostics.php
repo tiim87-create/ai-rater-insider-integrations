@@ -9,7 +9,7 @@ function ari_mailpoet_diagnostics() {
     echo '<div class="wrap"><h1>ARI MailPoet Diagnostics</h1><p>Read-only. No subscriber records, email addresses, or sending credentials.</p>';
     try {
         $api=\MailPoet\API\API::MP('v1');
-        foreach (array('getLists','getSubscriber','getSubscriberLists','subscribeToList','unsubscribeFromList','addSubscriber') as $name) {
+        foreach (array('getLists','getSubscriber','getSubscriberLists','subscribeToList','unsubscribeFromList','addSubscriber','subscribeToLists','unsubscribeFromLists') as $name) {
             echo '<h2>'.esc_html($name).'</h2>';
             if (!method_exists($api,$name)) { echo '<p>Unavailable</p>'; continue; }
             $m=new ReflectionMethod($api,$name);
@@ -17,6 +17,20 @@ function ari_mailpoet_diagnostics() {
             $root=realpath(WP_PLUGIN_DIR.'/mailpoet');
             if (!$file || !$root || strpos($file,$root.DIRECTORY_SEPARATOR)!==0 || !$m->isUserDefined() || $m->getEndLine()-$m->getStartLine()>300 || filesize($file)>2000000) { echo '<p>Source unavailable.</p>'; continue; }
             echo '<pre style="white-space:pre-wrap">'.esc_html(implode('',array_slice(file($file),$m->getStartLine()-1,$m->getEndLine()-$m->getStartLine()+1))).'</pre>';
+        }
+        echo '<h2>Subscriber service implementation</h2>';
+        $reflection=new ReflectionObject($api);
+        if ($reflection->hasProperty('subscribers')) {
+            $prop=$reflection->getProperty('subscribers');
+            $service=$prop->getValue($api);
+            foreach (array('getSubscriber','addSubscriber') as $name) {
+                if (!is_object($service) || !method_exists($service,$name)) continue;
+                $m=new ReflectionMethod($service,$name);
+                $file=realpath($m->getFileName() ?: '');
+                $root=realpath(WP_PLUGIN_DIR.'/mailpoet');
+                if (!$file || !$root || strpos($file,$root.DIRECTORY_SEPARATOR)!==0 || !$m->isUserDefined() || $m->getEndLine()-$m->getStartLine()>300 || filesize($file)>2000000) continue;
+                echo '<h3>'.esc_html($name).'</h3><pre style="white-space:pre-wrap">'.esc_html(implode('',array_slice(file($file),$m->getStartLine()-1,$m->getEndLine()-$m->getStartLine()+1))).'</pre>';
+            }
         }
         echo '<h2>Editorial list</h2>';
         $matches=array();
