@@ -21,11 +21,11 @@ jobs:
           mkdir -p dist/ari-account-manager
           cp ari-account-manager/*.php dist/ari-account-manager/
           cd dist
-          zip -r ari-account-manager-0.4.1.zip ari-account-manager
-          unzip -t ari-account-manager-0.4.1.zip
-          sha256sum ari-account-manager-0.4.1.zip
+          zip -r ari-account-manager-0.4.2.zip ari-account-manager
+          unzip -t ari-account-manager-0.4.2.zip
+          sha256sum ari-account-manager-0.4.2.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: ari-account-manager-0.4.1
-          path: dist/ari-account-manager-0.4.1.zip
+          name: ari-account-manager-0.4.2
+          path: dist/ari-account-manager-0.4.2.zip
           if-no-files-found: error
