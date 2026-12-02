@@ -21,7 +21,14 @@ function ari_community_topics($user) {
             if ((int)$row['userid'] !== (int)$user->ID || (int)$row['private']!==0 || (int)$row['status']!==0) continue;
             $allowed=$api->forum->get_forumid_and_childids((int)$row['forumid'],true);
             if (!is_array($allowed) || !in_array((int)$row['forumid'],array_map('intval',$allowed),true)) continue;
-            $out[]=array('title'=>(string)$row['title']);
+            $url='';
+            if (is_callable(array($api->topic,'get_topic_url'))) {
+                try {
+                    $candidate=$api->topic->get_topic_url($row);
+                    if (is_string($candidate)) $url=wp_validate_redirect($candidate,'');
+                } catch (Throwable $ignored) {}
+            }
+            $out[]=array('title'=>(string)$row['title'],'url'=>$url);
             if (count($out)>=10) break;
         }
         return $out;
@@ -34,6 +41,11 @@ function ari_community_render($user) {
     echo '<h4>My Topics — recent published discussions</h4>';
     if (!$topics) { echo '<p>No eligible discussions found.</p>'; return; }
     echo '<ul>';
-    foreach ($topics as $topic) echo '<li>'.esc_html($topic['title']).'</li>';
+    foreach ($topics as $topic) {
+        echo '<li>';
+        if ($topic['url']) echo '<a href="'.esc_url($topic['url']).'">'.esc_html($topic['title']).'</a>';
+        else echo esc_html($topic['title']);
+        echo '</li>';
+    }
     echo '</ul>';
 }
