@@ -80,6 +80,7 @@ function ari_community_render_replies($user) {
 function ari_community_render($user) {
     echo '<h3>My Community</h3><p><a href="'.esc_url(home_url('/community/')).'">Open Community Space</a></p>';
     ari_community_native_links($user);
+    if (ari_account_can_edit($user)) echo '<p>Community notifications are available in the forum interface.</p>';
     ari_community_render_topics($user);
     ari_community_render_replies($user);
 }
