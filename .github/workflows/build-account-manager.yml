@@ -1,0 +1,31 @@
+name: Build ARI Account Manager
+on:
+  push:
+    paths:
+      - 'ari-account-manager/*.php'
+      - '.github/workflows/build-account-manager.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP lint
+        run: |
+          php -v
+          for f in ari-account-manager/*.php; do php -l "$f" || exit 1; done
+      - name: Package
+        run: |
+          mkdir -p dist/ari-account-manager
+          cp ari-account-manager/*.php dist/ari-account-manager/
+          cd dist
+          zip -r ari-account-manager-0.3.0.zip ari-account-manager
+          unzip -t ari-account-manager-0.3.0.zip
+          sha256sum ari-account-manager-0.3.0.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ari-account-manager-0.3.0
+          path: dist/ari-account-manager-0.3.0.zip
+          if-no-files-found: error
