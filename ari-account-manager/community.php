@@ -42,8 +42,8 @@ function ari_community_native_links($user) {
     if (!ari_account_staging() || !ari_account_can_edit($user) || (int)$user->ID!==get_current_user_id() || !function_exists('WPF')) return;
     try {
         $member=WPF()->member;
-        foreach (array('Community Profile','My Activity','My Favorites') as $label) {
-            $url=$label==='Community Profile' ? $member->get_profile_url((int)$user->ID) : ($label==='My Activity' ? $member->get_activity_url('',null,(int)$user->ID) : $member->get_favored_url('',null,(int)$user->ID));
+        foreach (array('Community Profile','My Activity','My Favorites','My Subscriptions') as $label) {
+            $url=$label==='Community Profile' ? $member->get_profile_url((int)$user->ID) : ($label==='My Activity' ? $member->get_activity_url('',null,(int)$user->ID) : ($label==='My Favorites' ? $member->get_favored_url('',null,(int)$user->ID) : $member->get_profile_url((int)$user->ID,'subscriptions')));
             if ($url=ari_community_safe_url($url)) echo '<p><a href="'.esc_url($url).'">'.esc_html($label).'</a></p>';
         }
     } catch (Throwable $e) { return; }
