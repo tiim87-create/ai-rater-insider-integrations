@@ -15,3 +15,6 @@ Build run 46902668516 passed PHP lint and ZIP integrity. Active staging version 
 
 ## v0.4.2 — 2026-12-02
 Build run 46918890048 passed PHP lint and ZIP integrity. Active staging version verified via WordPress API. Owner acceptance 6/6 PASS: Favorites and Subscriptions links open, topic subscription works and appears in native Subscriptions, unsubscribe works, previous Community features continue working. Notifications remain native wpForo, no custom integration. Core Community integration functionally accepted; release security gates remain open. Next v0.5.0 MailPoet Newsletter Preferences, preserve explicit consent and suppression; no automatic editorial subscription. Production unchanged.
+
+## v0.5.0–0.5.1 — 2026-12-02
+Owner screenshots: v0.5.0 WordPress Users only displays Not subscribed (PASS); editorial membership with global Unconfirmed incorrectly displayed Not subscribed (FAIL). Diagnostic confirmed segment_id is list identifier and unsubscribes is historical events. v0.5.1 build 46932291844 passed lint and ZIP integrity; owner screenshot confirms Unconfirmed after fix (PASS). Subscribed, Unsubscribed, regression and consent/delivery tests remain open. No production changes.
