@@ -2,8 +2,7 @@
 defined('ABSPATH') || exit;
 // Pilot module: not loaded by the account manager until integration review.
 function ari_reg_allowed($email) {
-    return ari_account_staging() && defined('ARI_REG_TEST_EMAILS') &&
-        in_array(strtolower($email), array_map('strtolower', array_map('trim', explode(',', ARI_REG_TEST_EMAILS))), true);
+    return ari_reg_pilot_enabled() && in_array(strtolower($email), ari_reg_test_emails(), true);
 }
 function ari_reg_table() {
     global $wpdb;
