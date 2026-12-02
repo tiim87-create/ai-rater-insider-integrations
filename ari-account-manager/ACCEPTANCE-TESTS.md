@@ -12,3 +12,6 @@ Staging plugin activation verified; owner reported Schema: 1. Initial registrati
 
 ## v0.4.1 — 2026-12-02
 Build run 46902668516 passed PHP lint and ZIP integrity. Active staging version verified via API. Owner acceptance: 7/7 PASS: native profile and activity links open; approved own topic and reply appear; publication links work; other users' topics/replies excluded in tested scenario; public profile does not disclose email. Empty states also observed. First-post moderation observed. Remaining: restricted/private/unapproved visibility, cross-account cache isolation, registration security gates, newsletter consent, subscriptions and notifications. Production unchanged. Remove test content before production rollout.
+
+## v0.4.2 — 2026-12-02
+Build run 46918890048 passed PHP lint and ZIP integrity. Active staging version verified via WordPress API. Owner acceptance 6/6 PASS: Favorites and Subscriptions links open, topic subscription works and appears in native Subscriptions, unsubscribe works, previous Community features continue working. Notifications remain native wpForo, no custom integration. Core Community integration functionally accepted; release security gates remain open. Next v0.5.0 MailPoet Newsletter Preferences, preserve explicit consent and suppression; no automatic editorial subscription. Production unchanged.
