@@ -7,6 +7,7 @@
 defined('ABSPATH') || exit;
 function ari_account_staging() { return (int) get_current_blog_id() === 259046232 || wp_parse_url(home_url(), PHP_URL_HOST) === 'staging-4e15-timallen87-zwkba.wpcomstaging.com'; }
 function ari_account_url() { return home_url('/my-account/'); }
+require_once __DIR__.'/registration-settings.php';
 require_once __DIR__.'/registration.php';
 require_once __DIR__.'/registration-ui.php';
 add_action('admin_init', function () {
