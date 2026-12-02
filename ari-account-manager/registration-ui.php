@@ -19,6 +19,7 @@ add_action('admin_post_nopriv_ari_activate_registration', function () {
     check_admin_referer('ari_activate_registration');
     $password=ari_reg_input('password');
     $token=ari_reg_input('token');
+    if (!preg_match('/^[a-f0-9]{64}$/D',$token)) { wp_safe_redirect(add_query_arg('registration','invalid',ari_account_url())); exit; }
     if ($password!==ari_reg_input('password_confirm') || strlen($password)<12 || strlen($password)>128) {
         wp_safe_redirect(add_query_arg(array('ari_verify'=>$token,'registration'=>'password_invalid'),ari_account_url())); exit;
     }
