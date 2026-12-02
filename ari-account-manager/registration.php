@@ -9,12 +9,42 @@ function ari_reg_table() {
     global $wpdb;
     return $wpdb->prefix . 'ari_registration';
 }
+function ari_reg_rate_table() {
+    global $wpdb;
+    return $wpdb->prefix . 'ari_registration_rate';
+}
+function ari_reg_limit($scope, $value, $limit, $seconds) {
+    global $wpdb;
+    $table=ari_reg_rate_table();
+    $window=intdiv(time(),$seconds)*$seconds;
+    $key=hash_hmac('sha256',$scope.':'.$value.':'.$window,wp_salt('auth'));
+    // Atomic increment; fail closed if storage is unavailable.
+    $result=$wpdb->query($wpdb->prepare("INSERT INTO $table (bucket,hits,expires) VALUES (%s,1,%d) ON DUPLICATE KEY UPDATE hits=hits+1",$key,$window+$seconds));
+    if ($result===false) return false;
+    $hits=$wpdb->get_var($wpdb->prepare("SELECT hits FROM $table WHERE bucket=%s",$key));
+    return $hits!==null && (int)$hits <= $limit;
+}
+function ari_reg_request_limits($email) {
+    $ip=isset($_SERVER['REMOTE_ADDR']) && is_string($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+    if (!filter_var($ip,FILTER_VALIDATE_IP)) $ip='unknown';
+    return ari_reg_limit('global','request',60,3600) &&
+        ari_reg_limit('ip',$ip,10,3600) &&
+        ari_reg_limit('email',$email,3,3600);
+}
 function ari_reg_install() {
     if (!ari_account_staging()) return;
     global $wpdb;
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     $table = ari_reg_table();
     $collation = $wpdb->get_charset_collate();
+    $rate=ari_reg_rate_table();
+    dbDelta("CREATE TABLE $rate (
+        bucket char(64) NOT NULL,
+        hits bigint unsigned NOT NULL DEFAULT 0,
+        expires bigint unsigned NOT NULL,
+        PRIMARY KEY  (bucket),
+        KEY expires (expires)
+    ) $collation;");
     dbDelta("CREATE TABLE $table (
         id bigint unsigned NOT NULL AUTO_INCREMENT,
         email varchar(191) NOT NULL,
@@ -32,11 +62,14 @@ function ari_reg_request($email, $name) {
     global $wpdb;
     $email = strtolower(trim($email));
     $name = sanitize_text_field($name);
+    if (!ari_account_staging() || !ari_reg_request_limits($email)) return false;
     if (!ari_reg_allowed($email) || !is_email($email) || strlen($email)>191 ||
         !$name || strlen($name)>120 || strpos($name,'@')!==false || email_exists($email)) return false;
     $table = ari_reg_table();
     $now = time();
     $wpdb->query($wpdb->prepare("DELETE FROM $table WHERE expires < %d AND state = 'pending'", $now));
+    $rate=ari_reg_rate_table();
+    $wpdb->query($wpdb->prepare("DELETE FROM $rate WHERE expires < %d",$now));
     // Unique email prevents repeated mail requests during the token lifetime.
     $token = bin2hex(random_bytes(32));
     $ok = $wpdb->insert($table, array('email'=>$email,'pseudonym'=>$name,
