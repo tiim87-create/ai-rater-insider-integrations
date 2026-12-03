@@ -43,6 +43,15 @@ function ari_newsletter_status($user) {
 function ari_newsletter_render($user) {
     echo '<h3>Newsletter Preferences</h3>';
     if (!ari_account_can_edit($user)) return;
-    echo '<p><strong>AI Rater Insider Newsletter</strong></p><p>Subscription status: '.esc_html(ari_newsletter_status($user)).'</p>';
+    $status=ari_newsletter_status($user);
+    echo '<p><strong>AI Rater Insider Newsletter</strong></p><p>Subscription status: '.esc_html($status).'</p>';
+    $page=get_page_by_path('subscribe');
+    if (in_array($status,array('Not subscribed','Unsubscribed'),true) && $page && $page->post_status==='publish') {
+        echo '<p><a href="'.esc_url(get_permalink($page)).'">'.($status==='Unsubscribed'?'Subscribe Again':'Subscribe to Newsletter').'</a></p>';
+    } elseif ($status==='Unconfirmed') {
+        echo '<p>Check your inbox or spam folder for your subscription confirmation email.</p>';
+    } elseif ($status==='Unavailable') {
+        echo '<p>Subscription status is temporarily unavailable.</p>';
+    }
     echo '<p>Manage your subscription using the link in your newsletter. Account registration does not subscribe you automatically. Newsletter subscriptions are independent of community subscriptions.</p>';
 }
