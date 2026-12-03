@@ -71,7 +71,7 @@ function ari_community_replies($user) {
 function ari_community_render_replies($user) {
     $rows=ari_community_replies($user);
     if ($rows===null) return;
-    echo '<h4>My Replies — recent published replies</h4>';
+    echo '<h4>My Replies</h4>';
     if (!$rows) { echo '<p>No eligible replies found.</p>'; return; }
     echo '<ul>';
     foreach ($rows as $row) echo '<li>'.($row['url']?'<a href="'.esc_url($row['url']).'">'.esc_html($row['title']).'</a>':esc_html($row['title'])).'</li>';
@@ -79,15 +79,20 @@ function ari_community_render_replies($user) {
 }
 function ari_community_render($user) {
     echo '<h3>My Community</h3><p><a href="'.esc_url(home_url('/community/')).'">Open Community Space</a></p>';
+    echo '<div class="ari-community-links">';
     ari_community_native_links($user);
+    echo '</div>';
     if (ari_account_can_edit($user)) echo '<p>Community notifications are available in the forum interface.</p>';
+    echo '<div class="ari-community-history"><div>';
     ari_community_render_topics($user);
+    echo '</div><div>';
     ari_community_render_replies($user);
+    echo '</div></div>';
 }
 function ari_community_render_topics($user) {
     $topics=ari_community_topics($user);
     if ($topics===null) return;
-    echo '<h4>My Topics — recent published discussions</h4>';
+    echo '<h4>My Topics</h4>';
     if (!$topics) { echo '<p>No eligible discussions found.</p>'; return; }
     echo '<ul>';
     foreach ($topics as $topic) {
