@@ -44,7 +44,7 @@ function ari_newsletter_render($user) {
     echo '<h3>Newsletter Preferences</h3>';
     if (!ari_account_can_edit($user)) return;
     $status=ari_newsletter_status($user);
-    echo '<p><strong>AI Rater Insider Newsletter</strong></p><p>Subscription status: '.esc_html($status).'</p>';
+    echo '<p><strong>AI Rater Insider Newsletter</strong></p><p>Subscription status: <span class="ari-account-status ari-account-status-'.esc_attr(sanitize_title($status)).'">'.esc_html($status).'</span></p>';
     $page=get_page_by_path('subscribe');
     if (in_array($status,array('Not subscribed','Unsubscribed'),true) && $page && $page->post_status==='publish') {
         echo '<p><a href="'.esc_url(get_permalink($page)).'">'.($status==='Unsubscribed'?'Subscribe Again':'Subscribe to Newsletter').'</a></p>';
