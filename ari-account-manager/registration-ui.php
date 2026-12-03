@@ -4,7 +4,7 @@ function ari_reg_input($key) {
     return isset($_POST[$key]) && is_string($_POST[$key]) ? wp_unslash($_POST[$key]) : '';
 }
 function ari_reg_pilot_enabled() {
-    return ari_account_staging() && get_option('ari_reg_enabled','0')==='1' && get_option('ari_reg_schema_version')==='1' && !empty(ari_reg_test_emails());
+    return ari_account_site_allowed() && get_option('ari_reg_enabled','0')==='1' && get_option('ari_reg_schema_version')==='1' && !empty(ari_reg_test_emails());
 }
 add_action('admin_post_nopriv_ari_request_registration', function () {
     if (!ari_reg_pilot_enabled() || is_user_logged_in() || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') wp_die('Unavailable','',array('response'=>403));
