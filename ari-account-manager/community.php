@@ -1,8 +1,8 @@
 <?php
 defined('ABSPATH') || exit;
-// Staging adapter; integration and runtime tests required before enabling.
+// Community adapter for approved sites; runtime permission checks retained.
 function ari_community_topics($user) {
-    if (!ari_account_staging() || !ari_account_can_edit($user) ||
+    if (!ari_account_site_allowed() || !ari_account_can_edit($user) ||
         (int)$user->ID !== get_current_user_id() || !function_exists('WPF')) return null;
     $api = WPF();
     if (!isset($api->topic, $api->forum) ||
@@ -39,7 +39,7 @@ function ari_community_safe_url($url) {
     return is_string($url) && wp_parse_url($url,PHP_URL_HOST)===wp_parse_url(home_url(),PHP_URL_HOST) && wp_parse_url($url,PHP_URL_SCHEME)==='https' ? $url : '';
 }
 function ari_community_native_links($user) {
-    if (!ari_account_staging() || !ari_account_can_edit($user) || (int)$user->ID!==get_current_user_id() || !function_exists('WPF')) return;
+    if (!ari_account_site_allowed() || !ari_account_can_edit($user) || (int)$user->ID!==get_current_user_id() || !function_exists('WPF')) return;
     try {
         $member=WPF()->member;
         foreach (array('Community Profile','My Activity','My Favorites','My Subscriptions') as $label) {
@@ -49,7 +49,7 @@ function ari_community_native_links($user) {
     } catch (Throwable $e) { return; }
 }
 function ari_community_replies($user) {
-    if (!ari_account_staging() || !ari_account_can_edit($user) || (int)$user->ID!==get_current_user_id() || !function_exists('WPF')) return null;
+    if (!ari_account_site_allowed() || !ari_account_can_edit($user) || (int)$user->ID!==get_current_user_id() || !function_exists('WPF')) return null;
     try {
         $api=WPF();
         $rows=$api->post->get_posts_filtered(array('userid'=>(int)$user->ID,'status'=>0,'private'=>0,'is_first_post'=>0,'check_private'=>true,'orderby'=>'postid','order'=>'DESC','row_count'=>10));
