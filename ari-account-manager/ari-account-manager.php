@@ -1,11 +1,12 @@
 <?php
 /**
  * Plugin Name: ARI Account Manager
- * Description: Staging-only unified account dashboard using WordPress authentication.
- * Version: 0.5.2
+ * Description: Unified account dashboard for approved sites using WordPress authentication.
+ * Version: 0.5.3
  */
 defined('ABSPATH') || exit;
 function ari_account_staging() { return (int) get_current_blog_id() === 259046232 || wp_parse_url(home_url(), PHP_URL_HOST) === 'staging-4e15-timallen87-zwkba.wpcomstaging.com'; }
+function ari_account_site_allowed() { return ari_account_staging() || wp_parse_url(home_url(), PHP_URL_HOST) === 'airaterinsider.com'; }
 function ari_account_url() { return home_url('/my-account/'); }
 require_once __DIR__.'/registration-settings.php';
 require_once __DIR__.'/registration.php';
@@ -26,7 +27,7 @@ add_action('admin_init', function () {
     }
 });
 add_action('template_redirect', function () {
-    if (!ari_account_staging() || !is_page('my-account')) return;
+    if (!ari_account_site_allowed() || !is_page('my-account')) return;
     if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
     nocache_headers();
     header('Referrer-Policy: no-referrer');
@@ -44,7 +45,7 @@ function ari_account_can_edit($user) {
     return $user->exists() && in_array('subscriber', $user->roles, true) && count($user->roles) === 1;
 }
 add_action('admin_post_ari_save_profile', function () {
-    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !ari_account_staging() || !ari_account_can_edit(wp_get_current_user())) wp_die('Access denied', '', array('response'=>403));
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !ari_account_site_allowed() || !ari_account_can_edit(wp_get_current_user())) wp_die('Access denied', '', array('response'=>403));
     check_admin_referer('ari_save_profile');
     $name = isset($_POST['ari_display_name']) && is_string($_POST['ari_display_name']) ? sanitize_text_field(wp_unslash($_POST['ari_display_name'])) : '';
     $user = wp_get_current_user();
@@ -55,7 +56,7 @@ add_action('admin_post_ari_save_profile', function () {
     wp_safe_redirect(add_query_arg('profile',is_wp_error($result)?'error':'saved',ari_account_url())); exit;
 });
 add_shortcode('ari_my_account', function () {
-    if (!ari_account_staging()) return '';
+    if (!ari_account_site_allowed()) return '';
     ob_start();
     echo '<section class="ari-account"><h2>My Account</h2>';
     if (!is_user_logged_in()) {
