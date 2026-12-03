@@ -2,7 +2,7 @@
 defined('ABSPATH') || exit;
 // Controlled registration module for approved sites.
 function ari_reg_allowed($email) {
-    return ari_reg_pilot_enabled() && in_array(strtolower($email), ari_reg_test_emails(), true);
+    return ari_reg_pilot_enabled() && (ari_reg_mode()==='public' || in_array(strtolower($email), ari_reg_test_emails(), true));
 }
 function ari_reg_table() {
     global $wpdb;
