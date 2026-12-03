@@ -15,7 +15,10 @@ add_action('admin_post_ari_reg_settings',function(){
     $emails=array_values(array_unique(array_filter(array_map(function($v){return strtolower(trim($v));},preg_split('/[\s,;]+/',substr($raw,0,4000))), 'is_email')));
     $emails=array_slice($emails,0,20);
     update_option('ari_reg_test_emails',implode(',',$emails),false);
-    update_option('ari_reg_enabled',isset($_POST['enabled']) && !empty(ari_reg_test_emails()) ? '1':'0',false);
+    $mode=isset($_POST['mode']) && is_string($_POST['mode']) ? sanitize_key($_POST['mode']) : 'closed';
+    if (!in_array($mode,array('closed','pilot','public'),true) || ($mode==='public' && (!ari_reg_public_ready() || !isset($_POST['confirm_public']))) || ($mode==='pilot' && empty(ari_reg_test_emails()))) $mode='closed';
+    update_option('ari_reg_mode',$mode,false);
+    update_option('ari_reg_enabled',$mode==='pilot'?'1':'0',false);
     wp_safe_redirect(admin_url('options-general.php?page=ari-account-settings&saved=1')); exit;
 });
 function ari_reg_settings_page(){
@@ -23,7 +26,10 @@ function ari_reg_settings_page(){
     echo '<div class="wrap"><h1>ARI Account Settings</h1><p>Approved sites only. Native public registration remains closed.</p>';
     echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="ari_reg_settings">';
     wp_nonce_field('ari_reg_settings');
-    echo '<p><label><input type="checkbox" name="enabled" value="1" '.checked(get_option('ari_reg_enabled','0'),'1',false).'> Enable controlled registration pilot</label></p>';
+    echo '<p><label for="ari-mode">Registration mode</label> <select id="ari-mode" name="mode">';
+    foreach (array('closed'=>'Closed','pilot'=>'Controlled Pilot','public'=>'Public Registration') as $value=>$label) echo '<option value="'.esc_attr($value).'" '.selected(ari_reg_mode(),$value,false).'>'.esc_html($label).'</option>';
+    echo '</select></p><p><label><input type="checkbox" name="confirm_public" value="1"> Confirm public registration (required when saving Public mode)</label></p>';
+    echo '<p>Public mode requires native WordPress registration to be disabled and the production hostname.</p>';
     echo '<p><label for="ari-emails">Approved test email addresses (maximum 20)</label></p><textarea id="ari-emails" name="emails" rows="6" cols="60">'.esc_textarea(get_option('ari_reg_test_emails','')).'</textarea>';
     if (defined('ARI_REG_TEST_EMAILS')) echo '<p>Configuration constant overrides the saved allowlist.</p>';
     echo '<p>Schema: '.esc_html(get_option('ari_reg_schema_version','not ready')).'</p>';
