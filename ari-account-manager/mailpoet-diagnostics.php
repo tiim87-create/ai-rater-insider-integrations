@@ -1,11 +1,11 @@
 <?php
 defined('ABSPATH') || exit;
 add_action('admin_menu', function () {
-    if (!ari_account_staging()) return;
+    if (!ari_account_site_allowed()) return;
     add_management_page('ARI MailPoet Diagnostics','ARI MailPoet Diagnostics','manage_options','ari-mailpoet-diagnostics','ari_mailpoet_diagnostics');
 });
 function ari_mailpoet_diagnostics() {
-    if (!ari_account_staging() || !current_user_can('manage_options')) return;
+    if (!ari_account_site_allowed() || !current_user_can('manage_options')) return;
     echo '<div class="wrap"><h1>ARI MailPoet Diagnostics</h1><p>Read-only. No subscriber records, email addresses, or sending credentials.</p>';
     try {
         $api=\MailPoet\API\API::MP('v1');
