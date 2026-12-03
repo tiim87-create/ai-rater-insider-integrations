@@ -5,11 +5,11 @@ function ari_reg_test_emails() {
     return array_values(array_unique(array_filter(array_map(function($v){return strtolower(trim($v));},preg_split('/[\s,;]+/',(string)$raw)), 'is_email')));
 }
 add_action('admin_menu',function(){
-    if (!ari_account_staging()) return;
+    if (!ari_account_site_allowed()) return;
     add_options_page('ARI Account Settings','ARI Account','manage_options','ari-account-settings','ari_reg_settings_page');
 });
 add_action('admin_post_ari_reg_settings',function(){
-    if (!ari_account_staging() || !current_user_can('manage_options') || ($_SERVER['REQUEST_METHOD']??'')!=='POST') wp_die('Forbidden','',array('response'=>403));
+    if (!ari_account_site_allowed() || !current_user_can('manage_options') || ($_SERVER['REQUEST_METHOD']??'')!=='POST') wp_die('Forbidden','',array('response'=>403));
     check_admin_referer('ari_reg_settings');
     $raw=isset($_POST['emails']) && is_string($_POST['emails']) ? wp_unslash($_POST['emails']) : '';
     $emails=array_values(array_unique(array_filter(array_map(function($v){return strtolower(trim($v));},preg_split('/[\s,;]+/',substr($raw,0,4000))), 'is_email')));
@@ -19,8 +19,8 @@ add_action('admin_post_ari_reg_settings',function(){
     wp_safe_redirect(admin_url('options-general.php?page=ari-account-settings&saved=1')); exit;
 });
 function ari_reg_settings_page(){
-    if (!ari_account_staging() || !current_user_can('manage_options')) return;
-    echo '<div class="wrap"><h1>ARI Account Settings</h1><p>Staging only. Native public registration remains closed.</p>';
+    if (!ari_account_site_allowed() || !current_user_can('manage_options')) return;
+    echo '<div class="wrap"><h1>ARI Account Settings</h1><p>Approved sites only. Native public registration remains closed.</p>';
     echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="ari_reg_settings">';
     wp_nonce_field('ari_reg_settings');
     echo '<p><label><input type="checkbox" name="enabled" value="1" '.checked(get_option('ari_reg_enabled','0'),'1',false).'> Enable controlled registration pilot</label></p>';
@@ -39,11 +39,11 @@ function ari_reg_settings_page(){
 }
 
 add_action('admin_post_ari_reg_test_mail',function(){
-    if (!ari_account_staging() || !current_user_can('manage_options') || ($_SERVER['REQUEST_METHOD']??'')!=='POST') wp_die('Forbidden','',array('response'=>403));
+    if (!ari_account_site_allowed() || !current_user_can('manage_options') || ($_SERVER['REQUEST_METHOD']??'')!=='POST') wp_die('Forbidden','',array('response'=>403));
     check_admin_referer('ari_reg_test_mail');
     $email=isset($_POST['email']) && is_string($_POST['email']) ? strtolower(trim(wp_unslash($_POST['email']))) : '';
     if (!ari_reg_pilot_enabled() || !is_email($email) || !in_array($email,ari_reg_test_emails(),true)) ari_reg_diag('test_mail_not_allowed');
     elseif (!ari_reg_limit('admin_test','mail',3,3600)) ari_reg_diag('test_mail_rate_limit');
-    else ari_reg_diag(wp_mail($email,'ARI staging mail diagnostic','This is a transactional mail delivery test. No account was created.')?'test_mail_accepted_not_delivery_confirmed':'test_mail_failed');
+    else ari_reg_diag(wp_mail($email,'ARI registration mail diagnostic','This is a transactional mail delivery test. No account was created.')?'test_mail_accepted_not_delivery_confirmed':'test_mail_failed');
     wp_safe_redirect(admin_url('options-general.php?page=ari-account-settings')); exit;
 });
