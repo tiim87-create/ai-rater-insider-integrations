@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ARI Account Manager
  * Description: Unified account dashboard for approved sites using WordPress authentication.
- * Version: 0.6.1
+ * Version: 0.6.2
  */
 defined('ABSPATH') || exit;
 function ari_account_staging() { return (int) get_current_blog_id() === 259046232 || wp_parse_url(home_url(), PHP_URL_HOST) === 'staging-4e15-timallen87-zwkba.wpcomstaging.com'; }
@@ -57,7 +57,7 @@ add_action('admin_post_ari_save_profile', function () {
 });
 add_action('wp_enqueue_scripts', function () {
     if (!ari_account_site_allowed() || !is_page('my-account')) return;
-    wp_register_style('ari-account-ui', false, array(), '0.6.1');
+    wp_register_style('ari-account-ui', false, array(), '0.6.2');
     wp_enqueue_style('ari-account-ui');
     wp_add_inline_style('ari-account-ui', '
 .ari-account{max-width:100%;margin:0 auto 2rem;line-height:1.55;overflow-wrap:anywhere}
@@ -65,7 +65,13 @@ add_action('wp_enqueue_scripts', function () {
 .ari-account h3{font-size:1.2rem;margin:0 0 1rem}
 .ari-account h4{font-size:1rem;margin:1.25rem 0 .5rem}
 .ari-account p{margin:.5rem 0 1rem}
-.ari-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}
+.ari-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:stretch}
+.ari-account-panel-wide{grid-column:1/-1}
+.ari-community-links,.ari-community-history{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1rem}
+.ari-community-links p{margin:0}
+.ari-community-links a{display:block;padding:.65rem .8rem;border:1px solid #d5d9de;border-radius:6px}
+.ari-account .ari-account-help{font-size:.875em}
+.ari-account-panel-wide h4{margin-top:.75rem}
 .ari-account-panel{min-width:0;border:1px solid #d5d9de;border-radius:12px;padding:clamp(1rem,3vw,1.5rem);background:transparent}
 .ari-account label{display:block;font-weight:600;margin:.5rem 0}
 .ari-account input:not([type=checkbox]):not([type=hidden]):not([type=submit]){box-sizing:border-box;width:100%;max-width:100%;padding:.75rem;border:1px solid #9299a1;border-radius:6px;font:inherit}
@@ -78,7 +84,7 @@ add_action('wp_enqueue_scripts', function () {
 .ari-account-status-unconfirmed{color:#805600}
 .ari-account-status-unsubscribed{color:#9a3434}
 .ari-account-future{margin-top:1rem;font-size:.9em}
-@media(max-width:700px){.ari-account-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.ari-account-grid,.ari-community-links,.ari-community-history{grid-template-columns:1fr}}
 ');
 });
 add_shortcode('ari_my_account', function () {
@@ -98,21 +104,21 @@ add_shortcode('ari_my_account', function () {
         echo '<p>Welcome, '.esc_html($user->display_name).'.</p>';
         echo '<div class="ari-account-grid"><section class="ari-account-panel"><h3>My Profile</h3><p>Public display name: '.esc_html($user->display_name).'</p>';
         if (ari_account_can_edit($user)) {
-            echo '<p>Email (private account information): '.esc_html($user->user_email).'</p>';
+            echo '<p>Private email: '.esc_html($user->user_email).'</p>';
             $status=isset($_GET['profile']) && is_string($_GET['profile']) ? sanitize_key($_GET['profile']) : '';
             $messages=array('saved'=>'Profile saved.','invalid'=>'Choose a nonempty pseudonym, not your login or email (maximum 120 bytes).','error'=>'Profile could not be saved.');
             if (isset($messages[$status])) echo '<p role="status">'.esc_html($messages[$status]).'</p>';
             echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="ari_save_profile">';
             wp_nonce_field('ari_save_profile');
-            echo '<label for="ari-display-name">Public pseudonym</label><input id="ari-display-name" name="ari_display_name" required maxlength="120" value="'.esc_attr($user->display_name).'"><p>Do not use your real name or email if you wish to remain pseudonymous.</p><button type="submit">Save profile</button></form>';
+            echo '<label for="ari-display-name">Public pseudonym</label><input id="ari-display-name" name="ari_display_name" required maxlength="120" value="'.esc_attr($user->display_name).'"><p>Use a pseudonym to protect your privacy.</p><button type="submit">Save profile</button></form>';
         }
         echo '</section><section class="ari-account-panel">';
-        ari_community_render($user);
-        echo '</section><section class="ari-account-panel">';
         ari_newsletter_render($user);
-        echo '</section><section class="ari-account-panel">';
+        echo '</section><section class="ari-account-panel ari-account-panel-wide">';
+        ari_community_render($user);
+        echo '</section><section class="ari-account-panel ari-account-panel-wide">';
         echo '<h3>Account &amp; Security</h3><p><a href="'.esc_url(wp_lostpassword_url(ari_account_url())).'">Reset password</a> · <a href="'.esc_url(wp_logout_url(ari_account_url())).'">Sign out</a></p>';
-        echo '</section></div><h3 class="ari-account-future">Coming later</h3><p>Learning progress, exam results and membership.</p>';
+        echo '</section></div>';
     }
     echo '</section>';
     return ob_get_clean();
