@@ -1,11 +1,11 @@
 <?php
 defined('ABSPATH') || exit;
 add_action('admin_menu',function(){
-    if (!ari_account_staging()) return;
+    if (!ari_account_site_allowed()) return;
     add_management_page('ARI Community Diagnostics','ARI Community Diagnostics','manage_options','ari-community-diagnostics','ari_community_diagnostics');
 });
 function ari_community_diagnostics(){
-    if (!ari_account_staging() || !current_user_can('manage_options')) return;
+    if (!ari_account_site_allowed() || !current_user_can('manage_options')) return;
     echo '<div class="wrap"><h1>ARI Community Diagnostics</h1><p>Read-only method signatures. No member records or content queried.</p>';
     if (!function_exists('WPF')) { echo '<p>wpForo unavailable.</p></div>'; return; }
     $api=WPF();
