@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ARI Account Manager
  * Description: Unified account dashboard for approved sites using WordPress authentication.
- * Version: 0.6.2
+ * Version: 0.6.3
  */
 defined('ABSPATH') || exit;
 function ari_account_staging() { return (int) get_current_blog_id() === 259046232 || wp_parse_url(home_url(), PHP_URL_HOST) === 'staging-4e15-timallen87-zwkba.wpcomstaging.com'; }
@@ -57,7 +57,7 @@ add_action('admin_post_ari_save_profile', function () {
 });
 add_action('wp_enqueue_scripts', function () {
     if (!ari_account_site_allowed() || !is_page('my-account')) return;
-    wp_register_style('ari-account-ui', false, array(), '0.6.2');
+    wp_register_style('ari-account-ui', false, array(), '0.6.3');
     wp_enqueue_style('ari-account-ui');
     wp_add_inline_style('ari-account-ui', '
 .ari-account{max-width:100%;margin:0 auto 2rem;line-height:1.55;overflow-wrap:anywhere}
