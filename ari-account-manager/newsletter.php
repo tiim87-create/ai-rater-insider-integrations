@@ -53,5 +53,5 @@ function ari_newsletter_render($user) {
     } elseif ($status==='Unavailable') {
         echo '<p>Subscription status is temporarily unavailable.</p>';
     }
-    echo '<p>Manage your subscription using the link in your newsletter. Account registration does not subscribe you automatically. Newsletter subscriptions are independent of community subscriptions.</p>';
+    echo '<p>Manage or cancel your subscription using the link in your newsletter. Newsletter and community subscriptions are independent.</p>';
 }
