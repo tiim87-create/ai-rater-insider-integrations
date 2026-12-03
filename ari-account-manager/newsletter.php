@@ -14,7 +14,7 @@ function ari_newsletter_membership($items,$id) {
     return $found;
 }
 function ari_newsletter_status($user) {
-    if (!ari_account_staging() || !ari_account_can_edit($user) || (int)$user->ID!==get_current_user_id()) return 'Unavailable';
+    if (!ari_account_site_allowed() || !ari_account_can_edit($user) || (int)$user->ID!==get_current_user_id()) return 'Unavailable';
     try {
         $api=\MailPoet\API\API::MP('v1');
         $ids=array();
