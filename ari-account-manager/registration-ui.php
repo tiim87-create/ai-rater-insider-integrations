@@ -9,7 +9,7 @@ function ari_reg_mode() {
     return in_array($mode,array('closed','pilot','public'),true)?$mode:'closed';
 }
 function ari_reg_public_ready() {
-    return false; // Public mode remains locked until server-side anti-spam integration is verified.
+    return wp_parse_url(home_url(), PHP_URL_HOST)==='airaterinsider.com' && !get_option('users_can_register');
 }
 function ari_reg_pilot_enabled() {
     return ari_account_site_allowed() && get_option('ari_reg_schema_version')==='1' && ((ari_reg_mode()==='pilot' && !empty(ari_reg_test_emails())) || (ari_reg_mode()==='public' && ari_reg_public_ready()));
@@ -19,7 +19,7 @@ add_action('admin_post_nopriv_ari_request_registration', function () {
     check_admin_referer('ari_request_registration');
     $email=ari_reg_input('email');
     $name=ari_reg_input('pseudonym');
-    if (strlen($email)<=191 && strlen($name)<=120) ari_reg_request($email,$name);
+    if (ari_reg_input('website_confirm')==='' && strlen($email)<=191 && strlen($name)<=120) ari_reg_request($email,$name);
     wp_safe_redirect(add_query_arg('registration','requested',ari_account_url())); exit;
 });
 add_action('admin_post_nopriv_ari_activate_registration', function () {
@@ -48,7 +48,8 @@ function ari_reg_render() {
         echo '<p><label>New password <input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128" required></label></p><p><label>Confirm password <input type="password" name="password_confirm" autocomplete="new-password" required></label></p><button type="submit">Activate account</button></form>';
         return;
     }
-    echo '<h3>Create Account</h3><p>Registration pilot — approved test addresses only.</p><form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="ari_request_registration">';
+    echo '<h3>Create Account</h3><p>'.(ari_reg_mode()==='public'?'Create your account with email verification.':'Registration pilot — approved test addresses only.').'</p><form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="ari_request_registration">';
     wp_nonce_field('ari_request_registration');
+    echo '<div hidden aria-hidden="true"><label>Leave blank <input name="website_confirm" tabindex="-1" autocomplete="off"></label></div>';
     echo '<p><label>Email <input type="email" name="email" autocomplete="email" maxlength="191" required></label></p><p><label>Public pseudonym <input name="pseudonym" maxlength="120" required></label></p><p>Your email is private. Your pseudonym is public. Registration does not subscribe you to our newsletter.</p><button type="submit">Send verification email</button></form>';
 }
